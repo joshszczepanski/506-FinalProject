@@ -1,0 +1,71 @@
+---
+title: "Final_Proj(1117)"
+output: html_document
+date: "2025-11-17"
+---
+
+```{r}
+# ─────────────────────────────────────────
+# Load required packages
+# ─────────────────────────────────────────
+library(tidyverse)
+library(readxl)
+library(janitor)
+library(writexl)
+
+# ─────────────────────────────────────────
+# Step 1: Load cleaned dataset
+# ─────────────────────────────────────────
+raw_data <- read_excel(
+  "/Users/joshszczepanski/Desktop/506/nonprofit-survey-cleaned1105.xlsx"
+) %>%
+  clean_names()   # Convert column names to safe snake_case
+
+raw_data <- raw_data %>%
+  rename(
+    size_strata  = na_331,
+    size_strata1 = na_332,
+    size_strata2 = na_333,
+    size_strata3 = na_334,
+    size_strata4 = na_335,
+    size_strata5 = na_336,
+    census_region4 = na_338,
+    urban_rural_raw = na_354,
+    urban_core      = na_355,
+    non_urban_core  = na_356,
+    rural           = na_357
+  
+  )
+
+# ─────────────────────────────────────────
+# Step 2: Keep only necessary variables
+# (NO recoding yet — just remove extra columns)
+# ─────────────────────────────────────────
+trimmed_data <- raw_data %>%
+  select(
+    response_id,
+    weight_complete_only,
+    weight_complete_partials,
+    prog_dem_5,                      # Veteran service indicator
+    census_region4,                 # Region
+    size_strata1:size_strata5,      # Org size dummies
+    urban_rural_raw,
+    urban_core,
+    non_urban_core,
+    rural       
+  )
+
+# Preview trimmed data
+glimpse(trimmed_data)
+head(trimmed_data)
+
+# ─────────────────────────────────────────
+# Step 3: Export trimmed dataset
+# ─────────────────────────────────────────
+write_xlsx(
+  trimmed_data,
+  "/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed.xlsx"
+)
+
+
+```

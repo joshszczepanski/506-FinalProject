@@ -1,0 +1,55 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-11-03"
+---
+
+```{r}
+
+library(tidyverse)
+library(writexl)
+
+# ─────────────────────────────────────────
+# Step 1: Read raw file (improperly formatted as .csv.xls)
+# ─────────────────────────────────────────
+raw_data <- read_csv(
+  "/Users/joshszczepanski/Downloads/nonprofit-survey-spring-2021-puf.csv.xls",
+  col_names = FALSE
+)
+
+# ─────────────────────────────────────────
+# Step 2: Header string from original A1 cell → real column names
+# ─────────────────────────────────────────
+header_string <- "ResponseId,sample_1,weight_complete_only,weight_complete_partials,Finished,Enter,YearsWorked,NTEE_1,NTEE_2,NTEE_3,NTEE_4,NTEE_5,NTEE_6,NTEE_7,NTEE_8,NTEE_9,NTEE_10,NTEE_11,NTEE_12,NTEE_13,NTEE_14,NTEE_15,NTEE_16,NTEE_17,NTEE_18,NTEE_19,NTEE_20,NTEE_21,NTEE_22,NTEE_23,NTEE_24,NTEE_25,NTEE_26,NTEEconf,GeoAreas_1,GeoAreas_2,GeoAreas_3,GeoAreas_4,GeoAreas_5,GeoAreas_6,GeoAreas_7,GeoAreas_8,GeoAreas_9,RuralUrban_1,RuralUrban_2,RuralUrban_3,RuralUrban_4,ProgDem_1,ProgDem_2,ProgDem_3,ProgDem_4,ProgDem_5,ProgDem_6,ProgDem_7,ProgDem_8,ProgDem_9,ProgDem_10,ProgDem_11,ProgDem_12,ProgDem_13,ProgDem_14,ProgDem_15,ProgDem_16,ProgDem_17,ProgDem_18,ProgDem_19,ProgDem_20,ProgDem_21,PeopleServed_1_1_1,PeopleServed_1_2_1,PeopleServed_2_1_1,PeopleServed_2_2_1,PeopleServed_3_1_1,PeopleServed_3_2_1,MeetDemand,ProgLocations_1,ProgLocations_2,NLocations,LocChanges,Staff_1_1_1,Staff_1_2_1,Staff_1_3_1,Staff_1_4_1,Staff_1_5_1,Staff_1_6_1,Staff_1_7_1,Staff_2_1_1,Staff_2_2_1,Staff_2_3_1,Staff_2_4_1,Staff_2_5_1,Staff_2_6_1,Staff_2_7_1,Staff_3_1_1,Staff_3_2_1,Staff_3_3_1,Staff_3_4_1,Staff_3_5_1,Staff_3_6_1,Staff_3_7_1,Staff_4_1_1,Staff_4_2_1,Staff_4_3_1,Staff_4_4_1,Staff_4_5_1,Staff_4_6_1,Staff_4_7_1,VolImportance,DonImportance,FRpercents_1,FRpercents_2,FRmajgift_1,FRchanges_1_1,FRchanges_1_2,FRchanges_1_3,FRchanges_1_4,FRchanges_1_5,FRchanges_1_6,FRchanges_1_7,FRchanges_1_8,FRchanges_1_9,FRchanges_1_10,FRchanges_1_11,FRchanges_1_12,FRchanges_2_1,FRchanges_2_2,FRchanges_2_3,FRchanges_2_4,FRchanges_2_5,FRchanges_2_6,FRchanges_2_7,FRchanges_2_8,FRchanges_2_9,FRchanges_2_10,FRchanges_2_11,FRchanges_2_12,FY,...(continues through last column)...,mainORprog_ziptostate_LOWinc"
+
+# Convert into vector of headers
+column_names <- strsplit(header_string, ",")[[1]]
+
+# ─────────────────────────────────────────
+# Step 3: Split each row into proper columns using commas
+# ─────────────────────────────────────────
+clean_data <- raw_data %>%
+  separate(X1, into = paste0("col", seq_along(column_names)),
+           sep = ",", fill = "right", extra = "merge")
+
+# ─────────────────────────────────────────
+# Step 4: Replace auto 'col1,col2,...' with real names
+# ─────────────────────────────────────────
+colnames(clean_data) <- column_names
+
+# ─────────────────────────────────────────
+# Step 5: Remove the first row (it contained the raw header string)
+# ─────────────────────────────────────────
+clean_data <- clean_data[-1, ]
+rownames(clean_data) <- NULL  # reset row numbers
+
+# ─────────────────────────────────────────
+# Step 6: Save cleaned dataset (final output)
+# ─────────────────────────────────────────
+write_xlsx(clean_data, "/Users/joshszczepanski/Downloads/nonprofit-survey-clean-with-names.xlsx")
+# OR: write_csv(clean_data, "/Users/joshszczepanski/Downloads/nonprofit-survey-clean-with-names.csv")
+
+# Preview data
+head(clean_data)
+
+```
