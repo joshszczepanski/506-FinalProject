@@ -23,7 +23,6 @@ library(tidyverse)
 library(readxl)
 library(survey)
 library(tinytex)
-tinytex::install_tinytex()
 
 # Load dataset
 df <- read_excel("/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed1.xlsx")
