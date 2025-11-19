@@ -48,6 +48,7 @@ trimmed_data <- raw_data %>%
     weight_complete_partials,
     prog_dem_5,                      # Veteran service indicator
     census_region4,                 # Region
+    size_strata,
     size_strata1:size_strata5,      # Org size dummies
     urban_rural_raw,
     urban_core,
@@ -64,7 +65,7 @@ head(trimmed_data)
 # ─────────────────────────────────────────
 write_xlsx(
   trimmed_data,
-  "/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed.xlsx"
+  "/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed1.xlsx"
 )
 
 

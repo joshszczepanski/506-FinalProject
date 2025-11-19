@@ -772,6 +772,7 @@ trimmed_data &lt;- raw_data %&gt;%
     weight_complete_partials,
     prog_dem_5,                      # Veteran service indicator
     census_region4,                 # Region
+    size_strata,
     size_strata1:size_strata5,      # Org size dummies
     urban_rural_raw,
     urban_core,
@@ -782,12 +783,13 @@ trimmed_data &lt;- raw_data %&gt;%
 # Preview trimmed data
 glimpse(trimmed_data)</code></pre>
 <pre><code>## Rows: 2,306
-## Columns: 14
+## Columns: 15
 ## $ response_id              &lt;chr&gt; &quot;R_yqdmdRcIxAidUgV&quot;, &quot;R_UzhOKFIiMZYtk3L&quot;, &quot;R_…
 ## $ weight_complete_only     &lt;chr&gt; &quot;1.208273516&quot;, &quot;1.4343753327&quot;, &quot;1.4304388821&quot;…
 ## $ weight_complete_partials &lt;chr&gt; &quot;1.1828287924&quot;, &quot;1.2575523674&quot;, &quot;1.3282488972…
 ## $ prog_dem_5               &lt;chr&gt; &quot;0&quot;, &quot;2&quot;, &quot;0&quot;, &quot;1&quot;, &quot;2&quot;, &quot;1&quot;, &quot;0&quot;, &quot;-99&quot;, &quot;0&quot;…
 ## $ census_region4           &lt;chr&gt; &quot;1: Northeast&quot;, &quot;1: Northeast&quot;, &quot;1: Northeast…
+## $ size_strata              &lt;chr&gt; &quot;$500,000-$999,999&quot;, &quot;$1 million-$9,999,999&quot;,…
 ## $ size_strata1             &lt;chr&gt; &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, …
 ## $ size_strata2             &lt;chr&gt; &quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;1&quot;, …
 ## $ size_strata3             &lt;chr&gt; &quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, …
@@ -798,7 +800,7 @@ glimpse(trimmed_data)</code></pre>
 ## $ non_urban_core           &lt;chr&gt; &quot;0&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;, …
 ## $ rural                    &lt;chr&gt; &quot;1&quot;, &quot;1&quot;, &quot;1&quot;, &quot;0&quot;, &quot;1&quot;, &quot;0&quot;, &quot;0&quot;, &quot;1&quot;, &quot;1&quot;, …</code></pre>
 <pre class="r"><code>head(trimmed_data)</code></pre>
-<pre><code>## # A tibble: 6 × 14
+<pre><code>## # A tibble: 6 × 15
 ##   response_id       weight_complete_only weight_complete_partials prog_dem_5
 ##   &lt;chr&gt;             &lt;chr&gt;                &lt;chr&gt;                    &lt;chr&gt;     
 ## 1 R_yqdmdRcIxAidUgV 1.208273516          1.1828287924             0         
@@ -807,16 +809,16 @@ glimpse(trimmed_data)</code></pre>
 ## 4 R_2YuoLFPkz4EbIyF 0                    0.7823873184             1         
 ## 5 R_6fJBc4hAlaNiJC9 1.3825196893         1.2493160734             2         
 ## 6 R_egkQerlbWpu9IpX 0.8910097946         0.7875453181             1         
-## # ℹ 10 more variables: census_region4 &lt;chr&gt;, size_strata1 &lt;chr&gt;,
-## #   size_strata2 &lt;chr&gt;, size_strata3 &lt;chr&gt;, size_strata4 &lt;chr&gt;,
-## #   size_strata5 &lt;chr&gt;, urban_rural_raw &lt;chr&gt;, urban_core &lt;chr&gt;,
-## #   non_urban_core &lt;chr&gt;, rural &lt;chr&gt;</code></pre>
+## # ℹ 11 more variables: census_region4 &lt;chr&gt;, size_strata &lt;chr&gt;,
+## #   size_strata1 &lt;chr&gt;, size_strata2 &lt;chr&gt;, size_strata3 &lt;chr&gt;,
+## #   size_strata4 &lt;chr&gt;, size_strata5 &lt;chr&gt;, urban_rural_raw &lt;chr&gt;,
+## #   urban_core &lt;chr&gt;, non_urban_core &lt;chr&gt;, rural &lt;chr&gt;</code></pre>
 <pre class="r"><code># ─────────────────────────────────────────
 # Step 3: Export trimmed dataset
 # ─────────────────────────────────────────
 write_xlsx(
   trimmed_data,
-  &quot;/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed.xlsx&quot;
+  &quot;/Users/joshszczepanski/Downloads/nonprofit-survey-trimmed1.xlsx&quot;
 )</code></pre>
 
 

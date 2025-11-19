@@ -13,7 +13,7 @@ library(writexl)
 # Step 1: Read raw file (improperly formatted as .csv.xls)
 # ─────────────────────────────────────────
 raw_data <- read_csv(
-  "/Users/joshszczepanski/Downloads/nonprofit-survey-spring-2021-puf.csv.xls",
+  "/Users/joshszczepanski/Desktop/506/nonprofit-survey-cleaned1105.xlsx.csv",
   col_names = FALSE
 )
 
