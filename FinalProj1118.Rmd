@@ -80,8 +80,6 @@ Organizational size was categorized using the survey’s expenditure strata, and
 
 ## Regional Differences
 
-Table 1 presents the weighted proportions of nonprofits that serve veterans across the four U.S. Census regions. The weighted_primary column reflects the proportion of organizations that identify veteran services as their primary focus, while weighted_primary_secondary reflects the proportion that serve veterans as either a primary or secondary target population.
-
 ```{r, include=FALSE}
 region_summary <- df %>%
   group_by(census_region4) %>%
@@ -136,7 +134,7 @@ urban_summary <- df %>%
   ) %>% arrange(desc(weighted_primary))
 
 knitr::kable(urban_summary, digits = 3,
-             caption = "Table 2. Weighted Proportion of Nonprofits Serving Veterans by Urbanicity")
+             caption = "Weighted Proportion of Nonprofits Serving Veterans by Urbanicity")
 ```
 
 ```{r, include=FALSE}
@@ -227,6 +225,8 @@ This analysis finds little evidence of meaningful regional variation in the like
 The strongest pattern—observed in the predicted probability grid-is that large rural nonprofits ($10M+) consistently exhibit the highest likelihood of serving veterans, regardless of their region. This suggests that both community context and organizational capacity shape whether nonprofits are positioned to support veteran populations.
 
 Future research could explore whether specific program types or funding streams drive these disparities, or whether structural differences in rural service networks contribute to the heightened emphasis on veteran-focused programming.
+\pagebreak
+
 
 # Appendix: Full Tables and R Code
 
@@ -338,3 +338,39 @@ knitr::kable(pred_table, digits = 3,
 
 ```
 
+
+\pagebreak
+
+
+# Attribution of Sources
+This project utilized external resources to support both the technical implementation and the written presentation of the analysis.
+Use of Large Language Models (ChatGPT).
+
+ChatGPT (OpenAI, GPT-5.1) was used during the development of this project for assistance with:
+
+Clarifying the correct use of knitr and kable for table formatting
+
+Confirming appropriate syntax and usage of functions from the survey package, including svydesign, svyglm, and svychisq
+
+Diagnosing and resolving code-logic issues related to factor handling, weighted proportions, and predicted probabilities
+
+Identifying and correcting LaTeX knitting errors arising from non-ASCII characters
+
+Refining the structure, clarity, and flow of the written sections, including the Introduction, Methods, Results, and Conclusion
+
+Reorganizing and rewriting the Appendix for coherence and consistency
+
+Ensuring accurate interpretation of model output, chi-square tests, and survey-weighted regression
+
+Providing guidance on best practices for presenting model-based predictions and integrating them into the results narrative.
+
+All analytical decisions—such as model specification, selection of statistical tests, interpretation of significance, and inclusion of tables—were made by me. ChatGPT served only as an advisory tool for improving code correctness, resolving technical issues, and strengthening the clarity of the written report.
+
+The dataset used in this analysis was obtained from the City of Austin’s open data portal:
+
+Shared Micromobility Vehicle Trips (2018–2022), available at
+https://data.austintexas.gov/Transportation-and-Mobility/Shared-Micromobility-Vehicle-Trips-2018-2022-/7d8e-dm7r/about_data.
+
+All analyses were performed in R using the following packages: tidyverse, survey, knitr, and readxl.
+
+No other external code, text, or computational resources were used.
