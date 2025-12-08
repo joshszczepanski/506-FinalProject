@@ -31,9 +31,23 @@ df <- df %>%
     serv_primary = if_else(prog_dem_5 == 1, 1, 0),
     serv_primary_or_secondary = if_else(prog_dem_5 %in% c(1,2), 1, 0),
     serv_primary_secondary = serv_primary_or_secondary,
+
+    # Correctly define factor for size categories
+    size_category = factor(
+      size_strata,
+      levels = c(
+        "<$100,000",
+        "$100,000-$499,999",
+        "$500,000-$999,999",
+        "$1 million-$9,999,999",
+        "$10 million and above"
+      ),
+      ordered = TRUE
+    ),
+
     weight_combined = (as.numeric(weight_complete_only) +
                          as.numeric(weight_complete_partials)) / 2,
-    size_category = size_strata,
+
     urbanicity = case_when(
       urban_core == 1 ~ "Urban Core",
       non_urban_core == 1 ~ "Non-Urban Core",
@@ -41,33 +55,34 @@ df <- df %>%
       TRUE ~ NA_character_
     )
   )
+
 df$urbanicity <- factor(df$urbanicity)
 ```
 
 # Introduction
 
-Nonprofit organizations play a central role in delivering services to U.S. veterans, particularly in communities where government or private resources may be limited. Understanding whether certain types of nonprofits—defined by **region**, **organizational size**, or **urbanicity**—are more likely to serve veterans can inform funding decisions and policy development.
+Nonprofit organizations play a central role in delivering services to U.S. veterans, particularly in communities where government or private resources may be limited. Understanding whether certain types of nonprofits, defined by region, organizational size, or urbanicity are more likely to serve veterans can inform funding decisions and policy development.
 
-This report uses data from the *National Survey of Nonprofit Trends and Impacts* to examine geographic and demographic differences among nonprofits that serve veterans. The dataset includes survey weights and organizational characteristics, enabling comparison across the nonprofit sector.
+This report uses data from the National Survey of Nonprofit Trends and Impacts to examine geographic and demographic differences among nonprofits that serve veterans. The dataset includes survey weights and organizational characteristics, enabling comparison across the nonprofit sector.
 
 **Research Question.**  
-Do nonprofits in different regions and community types differ in their likelihood of serving veterans, after accounting for organizational size and the survey’s weighting structure?
+Do nonprofits in different regions, sizes, and community types differ in their likelihood of serving veterans, after accounting for organizational characteristics and the survey’s weighting structure?
 
-To answer this question, I estimate weighted proportions, conduct chi-square tests for significance, and compare trends across regions, size categories, and urbanicity levels.
+To answer this question, I estimate weighted proportions, conduct chi-square tests for significance, fit a survey-weighted logistic regression model, and compare predicted probabilities across region-urbanicity-size combinations.
 
 # Methods
 
-All analyses use survey weights to produce nationally representative estimates. I calculated weighted proportions of nonprofits serving veterans and conducted chi-square tests to assess whether differences were statistically significant.
+All analyses use survey weights to produce nationally representative estimates. Weighted proportions were calculated to summarize the prevalence of veteran-serving nonprofits across key demographic categories. Chi-square tests assessed whether observed differences across regions and community types were statistically meaningful. 
 
-Organizational size was categorized using the survey’s expenditure strata. Urbanicity was constructed from three indicators (urban core, non–urban core, rural). Because the focus of this report is on results rather than data cleaning or code implementation, technical details are omitted; the full R code appears in the Appendix.
+Organizational size was categorized using the survey’s expenditure strata, and urbanicity was defined using three indicators (urban core, non-urban core, rural). A survey-weighted logistic regression model was used to evaluate the combined effects of region, size, and urbanicity. 
 
 # Results
 
 ## Regional Differences
 
-Table 1 reports weighted proportions of nonprofits serving veterans across the four U.S. Census regions.
+Table 1 presents the weighted proportions of nonprofits that serve veterans across the four U.S. Census regions. The weighted_primary column reflects the proportion of organizations that identify veteran services as their primary focus, while weighted_primary_secondary reflects the proportion that serve veterans as either a primary or secondary target population.
 
-```{r}
+```{r, include=FALSE}
 region_summary <- df %>%
   group_by(census_region4) %>%
   summarise(
@@ -82,11 +97,33 @@ knitr::kable(region_summary, digits = 3,
              caption = "Table 1. Weighted Proportion of Nonprofits Serving Veterans by Region")
 ```
 
-Across regions, the South and West exhibit the highest weighted proportions of nonprofits serving veterans. However, chi-square tests do **not** show statistically significant differences (unweighted and weighted p > 0.05). Thus, although the descriptive pattern suggests modest regional variation, there is no evidence of a meaningful regional effect.
+```{r, include=FALSE}
+
+# --- Significance Test: Region ---
+
+# Unweighted chi-square
+
+chisq_region_unweighted <- chisq.test(table(df$census_region4, df$serv_primary))
+
+# Weighted chi-square using survey design
+
+design_region <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+
+chisq_region_weighted <- svychisq(
+~census_region4 + serv_primary,
+design_region
+)
+
+chisq_region_unweighted
+chisq_region_weighted
+
+```
+
+Across regions, the South and West exhibit slightly higher weighted proportions of veteran-serving nonprofits. However, chi-square tests indicate that these differences are not statistically significant (unweighted and weighted p > 0.05). Thus, although the descriptive pattern suggests modest regional variation, there is no evidence of a meaningful regional effect once sampling variability is considered.
 
 ## Urbanicity Differences
 
-Urbanicity reveals stronger patterns. Table 2 summarizes weighted proportions by urbanicity type.
+Urbanicity reveals substantially stronger patterns. Table 2 summarizes weighted proportions by urbanicity type. Rural nonprofits exhibit the highest probability of serving veterans, followed by non-urban core organizations, while urban core nonprofits show the lowest rates. These differences are statistically significant (p = 0.00074), indicating that community context is an important predictor of whether a nonprofit serves veterans.
 
 ```{r}
 urban_summary <- df %>%
@@ -102,17 +139,94 @@ knitr::kable(urban_summary, digits = 3,
              caption = "Table 2. Weighted Proportion of Nonprofits Serving Veterans by Urbanicity")
 ```
 
-Rural nonprofits show the highest probability of serving veterans, followed by non-urban core organizations. Urban nonprofits display the lowest rates. Chi-square tests indicate these differences are **statistically significant** (p < 0.01), suggesting that community type is an important predictor of veteran-serving behavior.
+```{r, include=FALSE}
 
-## Organizational Size
+# --- Significance Test: Urbanicity ---
 
-Across all organizational size strata, the South tends to appear near the top in veteran-serving proportions. However, none of the within-stratum chi-square tests detect statistically significant differences. These patterns therefore appear descriptive rather than substantively meaningful.
+# Unweighted chi-square
+
+chisq_urban_unweighted <- chisq.test(table(df$urbanicity, df$serv_primary))
+
+# Weighted chi-square
+
+design_urban <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+
+chisq_urban_weighted <- svychisq(
+~urbanicity + serv_primary,
+design_urban
+)
+
+chisq_urban_unweighted
+chisq_urban_weighted
+```
+
+
+Rural nonprofits show the highest probability of serving veterans, followed by non-urban core organizations. Urban nonprofits display the lowest rates. Chi-square tests indicate these differences are **statistically significant** (p value = 0.0007386), suggesting that community type is an important predictor of veteran-serving behavior.
+
+## Organizational Size and Combined Effects
+
+Organizational Size and Combined Effects
+Descriptive proportions by organizational size show modest variation, and none of the size-stratified chi-square tests detect statistically significant differences on their own. However, the survey-weighted logistic regression model reveals a more nuanced pattern: larger organizations are significantly more likely to serve veterans, even after adjusting for region and urbanicity.
+
+The clearest evidence comes from the predicted probability table. When all combinations of region, urbanicity, and size are examined, the highest predicted probabilities occur consistently among nonprofits that are both rural and in the largest expenditure category ($10 million and above). These combinations occupy the top four rows of the sorted prediction table, regardless of region. 
+This pattern reinforces two key findings:
+Rural location is the strongest individual predictor of serving veterans.
+Very large nonprofits exhibit higher service likelihood, likely due to expanded capacity, broader mission scope, or diversified programming.
+
+Regional differences remain small even in the multivariable model, which explains why all four regions appear near the top when organizational size and rurality are held constant.
+
+## Predicted Probabilities Across Region, Urbanicity, and Size
+
+```{r, include=FALSE}
+
+## Survey-Weighted Logistic Regression Results
+design_full <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+
+model_main <- svyglm(
+  serv_primary ~ census_region4 + urbanicity + size_category,
+  design = design_full,
+  family = quasibinomial()
+)
+
+model_interaction <- svyglm(
+  serv_primary ~ census_region4 * urbanicity + size_category,
+  design = design_full,
+  family = quasibinomial()
+)
+
+# Prediction table creation
+pred_table <- expand.grid(
+  census_region4 = levels(df$census_region4),
+  urbanicity     = levels(df$urbanicity),
+  size_category  = levels(df$size_category)
+)
+
+pred_table$pred_prob <- predict(model_main, newdata = pred_table, type = "response")
+
+# ---- SORT BY PREDICTED PROBABILITY ----
+pred_table <- pred_table %>% arrange(desc(pred_prob))
+
+summary(model_main)
+summary(model_interaction)
+```
+```{r}
+top8 <- pred_table %>% slice_max(pred_prob, n = 8)
+
+knitr::kable(
+  top8,
+  digits = 3,
+  caption = "Top Predicted Probabilities of Serving Veterans Across All Region–Urbanicity–Size Combinations"
+)
+```
+
 
 # Conclusion
 
-This analysis finds little evidence of regional variation in veteran-serving nonprofits after accounting for survey weights and sample structure. In contrast, **urbanicity shows statistically significant differences**, with rural nonprofits being most likely to serve veterans, and urban nonprofits being the least likely to serve veterans.
+This analysis finds little evidence of meaningful regional variation in the likelihood of nonprofits serving veterans once survey weights and organizational characteristics are taken into account. In contrast, urbanicity emerges as the strongest predictor, with rural nonprofits significantly more likely to serve veterans than their urban counterparts. Organizational size also plays a key role: the largest nonprofits show markedly higher adjusted probabilities of serving veterans.
 
-Although descriptive patterns also show the South leading in several breakdowns, these differences were not statistically significant. Future research could explore whether specific types of services differ more sharply across regions or whether local funding structures contribute to the observed urban–rural disparities.
+The strongest pattern—observed in the predicted probability grid-is that large rural nonprofits ($10M+) consistently exhibit the highest likelihood of serving veterans, regardless of their region. This suggests that both community context and organizational capacity shape whether nonprofits are positioned to support veteran populations.
+
+Future research could explore whether specific program types or funding streams drive these disparities, or whether structural differences in rural service networks contribute to the heightened emphasis on veteran-focused programming.
 
 # Appendix: Full Tables and R Code
 
@@ -145,26 +259,82 @@ knitr::kable(strata_4, caption = "Appendix Table A4. Stratum: $1M-$9.9M")
 knitr::kable(strata_5, caption = "Appendix Table A5. Stratum: $10M+")
 ```
 
+## A2 Weighted Proportion of Nonptofits Serving Veterans by Region
+```{r}
+region_summary <- df %>%
+group_by(census_region4) %>%
+summarise(
+weighted_primary = weighted.mean(serv_primary, weight_combined, na.rm = TRUE),
+weighted_primary_secondary =
+weighted.mean(serv_primary_or_secondary, weight_combined, na.rm = TRUE),
+n = n()
+) %>% arrange(desc(weighted_primary))
 
-```{r store_chisq, include=FALSE}
-chisq_urban_unweighted <- chisq.test(table(df$urbanicity, df$serv_primary))
-
-design_urban <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
-chisq_urban_weighted <- svychisq(
-  ~urbanicity + serv_primary,
-  design_urban
-)
+knitr::kable(region_summary, digits = 3,
+caption = "Appendix Table A6. Weighted Proportion of Nonprofits Serving Veterans by Region")
 ```
 
-## A2. Urbanicity Chi-square Output
+## A2. Chi-square Tests for Region and Urbanicity
+Region chi-square tests
 ```{r}
+chisq_region_unweighted <- chisq.test(table(df$census_region4, df$serv_primary))
+design_region <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+chisq_region_weighted <- svychisq(~census_region4 + serv_primary, design_region)
+
+chisq_region_unweighted
+chisq_region_weighted
+```
+
+Urbanicity chi-square tests
+```{r}
+chisq_urban_unweighted <- chisq.test(table(df$urbanicity, df$serv_primary))
+design_urban <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+chisq_urban_weighted <- svychisq(~urbanicity + serv_primary, design_urban)
+
 chisq_urban_unweighted
 chisq_urban_weighted
 ```
 
-## A3. Full Code for Reproducibility
-
+## A3. Survey-Weighted Logistic Regression Results
 ```{r}
-# Full data processing and analysis code can be placed here if required.
+## A3. Survey-Weighted Logistic Regression Results
+design_full <- svydesign(ids = ~1, weights = ~weight_combined, data = df)
+
+model_main <- svyglm(
+  serv_primary ~ census_region4 + urbanicity + size_category,
+  design = design_full,
+  family = quasibinomial()
+)
+
+model_interaction <- svyglm(
+  serv_primary ~ census_region4 * urbanicity + size_category,
+  design = design_full,
+  family = quasibinomial()
+)
+
+# Prediction table creation
+pred_table <- expand.grid(
+  census_region4 = levels(df$census_region4),
+  urbanicity     = levels(df$urbanicity),
+  size_category  = levels(df$size_category)
+)
+
+pred_table$pred_prob <- predict(model_main, newdata = pred_table, type = "response")
+
+# ---- SORT BY PREDICTED PROBABILITY ----
+pred_table <- pred_table %>% arrange(desc(pred_prob))
+
+summary(model_main)
+summary(model_interaction)
+
+
+```
+
+## A4. Predicted Probability of Serving Veterans
+```{r}
+## A4. Predicted Probability of Serving Veterans
+knitr::kable(pred_table, digits = 3,
+             caption = "Predicted Probability of Serving Veterans Across All Factor Combinations")
+
 ```
 
