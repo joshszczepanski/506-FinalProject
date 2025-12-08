@@ -4,7 +4,7 @@ output:
   pdf_document:
     toc: false
     number_sections: false
-date: "December 15, 2025"
+date: "December 8, 2025"
 fontsize: 11pt
 geometry: margin=1in
 ---
@@ -65,6 +65,8 @@ Nonprofit organizations play a central role in delivering services to U.S. veter
 
 This report uses data from the National Survey of Nonprofit Trends and Impacts to examine geographic and demographic differences among nonprofits that serve veterans. The dataset includes survey weights and organizational characteristics, enabling comparison across the nonprofit sector.
 
+The dataset was first cleaned and reorganized by assigning each variable to its correct column, since the original file contained misaligned fields. After restoring the proper structure, all unnecessary variables were removed. The final trimmed dataset included only the information needed for analysis: response IDs, survey weights, regional indicators, organizational size categories based on expenditures, urbanicity classifications, and whether each nonprofit reported serving veterans.
+
 **Research Question.**  
 Do nonprofits in different regions, sizes, and community types differ in their likelihood of serving veterans, after accounting for organizational characteristics and the survey’s weighting structure?
 
@@ -121,7 +123,7 @@ Across regions, the South and West exhibit slightly higher weighted proportions 
 
 ## Urbanicity Differences
 
-Urbanicity reveals substantially stronger patterns. Table 2 summarizes weighted proportions by urbanicity type. Rural nonprofits exhibit the highest probability of serving veterans, followed by non-urban core organizations, while urban core nonprofits show the lowest rates. These differences are statistically significant (p = 0.00074), indicating that community context is an important predictor of whether a nonprofit serves veterans.
+Urbanicity reveals substantially stronger patterns. The table below summarizes weighted proportions by urbanicity type. Rural nonprofits exhibit the highest probability of serving veterans, followed by non-urban core organizations, while urban core nonprofits show the lowest rates. These differences are statistically significant (p = 0.00074), indicating that community context is an important predictor of whether a nonprofit serves veterans.
 
 ```{r}
 urban_summary <- df %>%
@@ -166,7 +168,8 @@ Rural nonprofits show the highest probability of serving veterans, followed by n
 Organizational Size and Combined Effects
 Descriptive proportions by organizational size show modest variation, and none of the size-stratified chi-square tests detect statistically significant differences on their own. However, the survey-weighted logistic regression model reveals a more nuanced pattern: larger organizations are significantly more likely to serve veterans, even after adjusting for region and urbanicity.
 
-The clearest evidence comes from the predicted probability table. When all combinations of region, urbanicity, and size are examined, the highest predicted probabilities occur consistently among nonprofits that are both rural and in the largest expenditure category ($10 million and above). These combinations occupy the top four rows of the sorted prediction table, regardless of region. 
+The clearest evidence comes from the predicted probability table (found below). When all combinations of region, urbanicity, and size are examined, the highest predicted probabilities occur consistently among nonprofits that are both rural and in the largest expenditure category ($10 million and above). These combinations occupy the top four rows of the sorted prediction table, regardless of region. 
+
 This pattern reinforces two key findings:
 Rural location is the strongest individual predictor of serving veterans.
 Very large nonprofits exhibit higher service likelihood, likely due to expanded capacity, broader mission scope, or diversified programming.
@@ -213,7 +216,7 @@ top8 <- pred_table %>% slice_max(pred_prob, n = 8)
 knitr::kable(
   top8,
   digits = 3,
-  caption = "Top Predicted Probabilities of Serving Veterans Across All Region–Urbanicity–Size Combinations"
+  caption = "Top 8 Predicted Probabilities of Serving Veterans Across All Region–Urbanicity–Size Combinations"
 )
 ```
 
@@ -341,6 +344,10 @@ knitr::kable(pred_table, digits = 3,
 
 \pagebreak
 
+# GitHub Repository links
+git@github.com:joshszczepanski/506-FinalProject.git
+
+https://github.com/joshszczepanski/506-FinalProject.git
 
 # Attribution of Sources
 This project utilized external resources to support both the technical implementation and the written presentation of the analysis.
@@ -371,6 +378,6 @@ The dataset used in this analysis was obtained from the City of Austin’s open 
 Shared Micromobility Vehicle Trips (2018–2022), available at
 https://data.austintexas.gov/Transportation-and-Mobility/Shared-Micromobility-Vehicle-Trips-2018-2022-/7d8e-dm7r/about_data.
 
-All analyses were performed in R using the following packages: tidyverse, survey, knitr, and readxl.
+All analyses were performed in R using the following packages: tidyverse, survey, knitr, and readxl. Cleaning and trimming of the dataset was done by writing code in R to edit the dataset in Excel.
 
 No other external code, text, or computational resources were used.
